@@ -40,6 +40,8 @@ int nv_dobot_queue_get_index(nv_dobot_t *robot, uint64_t *index);
 int nv_dobot_queue_start(nv_dobot_t *robot);
 int nv_dobot_queue_stop(nv_dobot_t *robot);
 int nv_dobot_queue_clear(nv_dobot_t *robot);
+int nv_dobot_home_enqueue(nv_dobot_t *robot, uint64_t *index);
+int nv_dobot_queue_wait(nv_dobot_t *robot, uint64_t target_index, int timeout_ms);
 
 #ifdef __cplusplus
 }

@@ -4,8 +4,8 @@
 #include <errno.h>
 #include <string.h>
 
-int nv_transaction(
-    const nv_serial_t *serial, uint8_t id, uint8_t ctrl, const uint8_t *params, size_t params_length, uint8_t *response, size_t response_capacity, size_t expected_response_length, int timeout_ms) {
+int nv_transaction_until(
+    const nv_serial_t *serial, uint8_t id, uint8_t ctrl, const uint8_t *params, size_t params_length, uint8_t *response, size_t response_capacity, size_t expected_response_length, int64_t deadline) {
     // Kontrola výstupního bufferu
     if (expected_response_length > NV_MAX_PARAMS_SIZE || expected_response_length > response_capacity || (expected_response_length > 0 && response == NULL)) {
         errno = EINVAL;
@@ -28,9 +28,8 @@ int nv_transaction(
     }
 
     // Společný časový limit celé transakce
-    int64_t deadline;
-
-    if (nv_serial_make_deadline(timeout_ms, &deadline) < 0) return -1;
+    //int64_t deadline;
+    //if (nv_serial_make_deadline(timeout_ms, &deadline) < 0) return -1;
 
     // Odeslání požadavku
     if (nv_serial_write_all(serial, tx, tx_length, deadline) < 0) return -1;
@@ -66,3 +65,22 @@ int nv_transaction(
     return 0;
 }
 
+int nv_transaction(
+    const nv_serial_t *serial, uint8_t id, uint8_t ctrl, const uint8_t *params, size_t params_length, uint8_t *response, size_t response_capacity, size_t expected_response_length, int timeout_ms) {
+
+    int64_t deadline;
+
+    if (nv_serial_make_deadline(timeout_ms, &deadline) < 0) return -1;
+
+    return nv_transaction_until(
+        serial,
+        id,
+        ctrl,
+        params,
+        params_length,
+        response,
+        response_capacity,
+        expected_response_length,
+        deadline
+    );
+}

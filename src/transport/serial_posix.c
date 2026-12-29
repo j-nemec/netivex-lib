@@ -118,7 +118,7 @@ int nv_serial_make_deadline(int timeout_ms, int64_t *deadline) {
     return 0;
 }
 
-static int remaining_ms(int64_t deadline) {
+int nv_serial_remaining_ms(int64_t deadline) {
     int64_t now;
 
     if (monotonic_ms(&now) < 0) return -1;
@@ -134,7 +134,7 @@ static int remaining_ms(int64_t deadline) {
 
 static int wait_ready(int fd, short events, int64_t deadline) {
     for (;;) {
-        int remaining = remaining_ms(deadline);
+        int remaining = nv_serial_remaining_ms(deadline);
 
         if (remaining < 0) return -1;
 
@@ -161,7 +161,7 @@ static int wait_ready(int fd, short events, int64_t deadline) {
         }
 
         if (pfd.revents & events) {
-            return (remaining_ms(deadline) < 0) ? -1 : 0;
+            return (nv_serial_remaining_ms(deadline) < 0) ? -1 : 0;
         }
     }
 }
