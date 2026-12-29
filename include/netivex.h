@@ -36,6 +36,10 @@ int nv_dobot_get_pose(nv_dobot_t *robot, nv_pose_t *pose);
 int nv_dobot_get_alarms(nv_dobot_t *robot, nv_alarms_t *alarms);
 int nv_alarms_is_active(const nv_alarms_t *alarms, unsigned int alarm_id);
 int nv_dobot_clear_alarms(nv_dobot_t *robot);
+int nv_dobot_queue_get_index(nv_dobot_t *robot, uint64_t *index);
+int nv_dobot_queue_start(nv_dobot_t *robot);
+int nv_dobot_queue_stop(nv_dobot_t *robot);
+int nv_dobot_queue_clear(nv_dobot_t *robot);
 
 #ifdef __cplusplus
 }

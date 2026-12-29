@@ -170,6 +170,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
         src/dobot/device.c
         src/dobot/pose.c
         src/dobot/alarms.c
+	src/dobot/queue.c
     )
 
     target_include_directories(netivex PUBLIC
@@ -203,6 +204,19 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     )
 
     target_link_libraries(dobot_clear_alarms PRIVATE netivex)
-
     netivex_warnings(dobot_clear_alarms)
+
+    add_executable(dobot_queue_index
+    	examples/dobot_queue_index.c
+    )
+
+    target_link_libraries(dobot_queue_index PRIVATE netivex)
+    netivex_warnings(dobot_queue_index)
+
+    add_executable(dobot_queue_control
+    	examples/dobot_queue_control.c
+    )
+
+    target_link_libraries(dobot_queue_control PRIVATE netivex)
+    netivex_warnings(dobot_queue_control)
 endif()
