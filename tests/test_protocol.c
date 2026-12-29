@@ -114,6 +114,33 @@ static void test_invalid_frame(void){
     puts("[OK] Invalid frames rejected");
 }
 
+static void test_frame_boundaries(void) {
+    uint8_t frame[NV_FRAME_MAX_SIZE];
+    uint8_t params[NV_MAX_PARAMS_SIZE + 1];
+
+    nv_frame_view_t decoded;
+
+    for (size_t i = 0; i < sizeof(params); i++) {
+        params[i] = (uint8_t)i;
+    }
+
+    // Největší povolený rámec
+    size_t length = nv_frame_encode(0x54, 0x03, params, NV_MAX_PARAMS_SIZE, frame, sizeof(frame));
+
+    assert(length == NV_FRAME_MAX_SIZE);
+    assert(frame[2] == 255);
+
+    // Dekódování maximálního rámce
+    assert(nv_frame_decode(frame, length, &decoded) == length);
+    assert(decoded.params_length == NV_MAX_PARAMS_SIZE);
+    assert(memcmp(decoded.params, params, NV_MAX_PARAMS_SIZE) == 0);
+
+    // Překročení maximální délky
+    assert(nv_frame_encode(0x54, 0x03, params, NV_MAX_PARAMS_SIZE + 1, frame, sizeof(frame)) == 0);
+
+    puts("[OK] Frame boundary values");
+}
+
 int main(void) {
     test_checksum();
     test_frame_get_pose();
@@ -122,6 +149,7 @@ int main(void) {
 
     test_frame_decode();
     test_invalid_frame();
+    test_frame_boundaries();
 
     puts("\nNetivex: All protocol tests passed.");
 
