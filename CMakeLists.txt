@@ -161,4 +161,31 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
 
     endif()
 
+    # Netivex public library
+    add_library(netivex STATIC
+        src/dobot/device.c
+        src/dobot/pose.c
+    )
+
+    target_include_directories(netivex PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+
+    target_link_libraries(netivex PRIVATE
+        netivex_transaction
+    )
+
+    netivex_warnings(netivex)
+
+    # Example using public API
+    add_executable(dobot_pose
+        examples/dobot_pose.c
+    )
+
+    target_link_libraries(dobot_pose PRIVATE
+        netivex
+    )
+
+    netivex_warnings(dobot_pose)
+
 endif()
