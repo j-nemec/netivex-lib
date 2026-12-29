@@ -70,3 +70,95 @@ if(BUILD_TESTING)
     add_test(NAME serialization COMMAND test_serialization)
 
 endif()
+# Linux serial transport
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+
+    add_library(netivex_transport STATIC
+        src/transport/serial_posix.c
+    )
+
+    target_include_directories(netivex_transport PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/transport
+    )
+
+    netivex_warnings(netivex_transport)
+
+    add_executable(serial_probe
+        examples/serial_probe.c
+    )
+
+    target_link_libraries(serial_probe
+        PRIVATE netivex_transport
+    )
+
+    netivex_warnings(serial_probe)
+
+    if(BUILD_TESTING)
+
+        add_executable(test_transport
+            tests/test_transport.c
+        )
+
+        target_link_libraries(test_transport
+            PRIVATE netivex_transport
+        )
+
+        netivex_warnings(test_transport)
+
+        if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+            target_compile_options(test_transport
+                PRIVATE -UNDEBUG
+            )
+        endif()
+
+        add_test(NAME transport COMMAND test_transport)
+
+    endif()
+
+    # Transaction layer
+    add_library(netivex_transaction STATIC
+        src/core/transaction.c
+    )
+
+    target_link_libraries(netivex_transaction PUBLIC
+        netivex_core
+        netivex_transport
+    )
+
+    netivex_warnings(netivex_transaction)
+
+    # Hardware GetPose probe
+    add_executable(get_pose_probe
+        examples/get_pose_probe.c
+    )
+
+    target_link_libraries(get_pose_probe PRIVATE
+        netivex_transaction
+    )
+
+    netivex_warnings(get_pose_probe)
+
+    # Transaction test
+    if(BUILD_TESTING)
+
+        add_executable(test_transaction
+            tests/test_transaction.c
+        )
+
+        target_link_libraries(test_transaction PRIVATE
+            netivex_transaction
+        )
+
+        netivex_warnings(test_transaction)
+
+        if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+            target_compile_options(test_transaction
+                PRIVATE -UNDEBUG
+            )
+        endif()
+
+        add_test(NAME transaction COMMAND test_transaction)
+
+    endif()
+
+endif()
