@@ -1,6 +1,8 @@
 #ifndef NETIVEX_H
 #define NETIVEX_H
 
+#include <stdint.h>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -21,9 +23,19 @@ typedef struct
 
 } nv_pose_t;
 
+#define NV_ALARM_BYTES 16u
+#define NV_ALARM_COUNT (NV_ALARM_BYTES * 8u)
+
+typedef struct {
+    uint8_t bits[NV_ALARM_BYTES];
+} nv_alarms_t;
+
 int nv_dobot_open(nv_dobot_t **robot, const char *device);
 int nv_dobot_close(nv_dobot_t **robot);
 int nv_dobot_get_pose(nv_dobot_t *robot, nv_pose_t *pose);
+int nv_dobot_get_alarms(nv_dobot_t *robot, nv_alarms_t *alarms);
+int nv_alarms_is_active(const nv_alarms_t *alarms, unsigned int alarm_id);
+int nv_dobot_clear_alarms(nv_dobot_t *robot);
 
 #ifdef __cplusplus
 }

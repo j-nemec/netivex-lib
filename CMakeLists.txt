@@ -69,6 +69,7 @@ if(BUILD_TESTING)
 
     add_test(NAME serialization COMMAND test_serialization)
 
+    
 endif()
 # Linux serial transport
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
@@ -112,7 +113,10 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
         endif()
 
         add_test(NAME transport COMMAND test_transport)
-
+        add_executable(test_alarms tests/test_alarms.c)
+        target_link_libraries(test_alarms PRIVATE netivex)
+        netivex_warnings(test_alarms)
+        add_test(NAME alarms COMMAND test_alarms)
     endif()
 
     # Transaction layer
@@ -165,6 +169,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     add_library(netivex STATIC
         src/dobot/device.c
         src/dobot/pose.c
+        src/dobot/alarms.c
     )
 
     target_include_directories(netivex PUBLIC
@@ -188,4 +193,16 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
 
     netivex_warnings(dobot_pose)
 
+    add_executable(dobot_alarms examples/dobot_alarms.c)
+
+    target_link_libraries(dobot_alarms PRIVATE netivex)
+
+    netivex_warnings(dobot_alarms)
+    add_executable(dobot_clear_alarms
+    	examples/dobot_clear_alarms.c
+    )
+
+    target_link_libraries(dobot_clear_alarms PRIVATE netivex)
+
+    netivex_warnings(dobot_clear_alarms)
 endif()
