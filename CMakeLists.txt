@@ -79,7 +79,17 @@ if(BUILD_TESTING)
     target_link_libraries(test_queue_wait PRIVATE netivex)
     netivex_warnings(test_queue_wait)
     add_test(NAME queue_wait COMMAND test_queue_wait)
-    
+    add_executable(test_ptp tests/test_ptp.c)
+
+    target_include_directories(test_ptp PRIVATE
+    	src/dobot
+    	src/transport
+    )
+
+    target_link_libraries(test_ptp PRIVATE netivex)
+    netivex_warnings(test_ptp)
+    add_test(NAME ptp COMMAND test_ptp)
+
 endif()
 # Linux serial transport
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
@@ -182,6 +192,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
         src/dobot/alarms.c
 	src/dobot/queue.c
     	src/dobot/home.c
+	src/dobot/ptp.c
     )
 
     target_include_directories(netivex PUBLIC
@@ -235,5 +246,16 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
 
     target_link_libraries(dobot_home PRIVATE netivex)
     netivex_warnings(dobot_home)
+
+    add_executable(dobot_ptp_common
+    	examples/dobot_ptp_common.c
+    )
+
+    target_link_libraries(dobot_ptp_common PRIVATE netivex m)
+    netivex_warnings(dobot_ptp_common)
+    add_executable(dobot_movj examples/dobot_movj.c)
+
+    target_link_libraries(dobot_movj PRIVATE netivex m)
+    netivex_warnings(dobot_movj)
 
 endif()

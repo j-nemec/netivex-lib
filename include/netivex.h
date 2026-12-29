@@ -9,8 +9,8 @@ extern "C" {
 
 typedef struct nv_dobot nv_dobot_t;
 
-typedef struct
-{
+// Změřená poloha robota včetně joint angles
+typedef struct {
     float x;
     float y;
     float z;
@@ -22,6 +22,21 @@ typedef struct
     float j4;
 
 } nv_pose_t;
+
+// Požadovaná poloha X, Y, Z a R
+typedef struct {
+    float x;
+    float y;
+    float z;
+    float r;
+
+} nv_ptp_target_t;
+
+typedef struct {
+    float velocity_percent;
+    float acceleration_percent;
+
+} nv_ptp_common_params_t;
 
 #define NV_ALARM_BYTES 16u
 #define NV_ALARM_COUNT (NV_ALARM_BYTES * 8u)
@@ -42,6 +57,9 @@ int nv_dobot_queue_stop(nv_dobot_t *robot);
 int nv_dobot_queue_clear(nv_dobot_t *robot);
 int nv_dobot_home_enqueue(nv_dobot_t *robot, uint64_t *index);
 int nv_dobot_queue_wait(nv_dobot_t *robot, uint64_t target_index, int timeout_ms);
+int nv_dobot_ptp_get_common_params(nv_dobot_t *robot, nv_ptp_common_params_t *params);
+int nv_dobot_ptp_set_common_params(nv_dobot_t *robot, const nv_ptp_common_params_t *params);
+int nv_dobot_movj_enqueue(nv_dobot_t *robot, const nv_ptp_target_t *target, uint64_t *index);
 
 #ifdef __cplusplus
 }
