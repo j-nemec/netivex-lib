@@ -40,10 +40,22 @@ typedef struct {
 } nv_ptp_delta_t;
 
 typedef struct {
+    float xyz_velocity;
+    float r_velocity;
+    float xyz_acceleration;
+    float r_acceleration;
+} nv_ptp_coordinate_params_t;
+
+typedef struct {
     float velocity_percent;
     float acceleration_percent;
 
 } nv_ptp_common_params_t;
+
+typedef struct {
+    float velocity[4];
+    float acceleration[4];
+} nv_ptp_joint_params_t;
 
 typedef struct {
     float jump_height_mm;
@@ -77,6 +89,10 @@ int nv_dobot_ptp_get_jump_params(nv_dobot_t *robot, nv_ptp_jump_params_t *params
 int nv_dobot_ptp_set_jump_params(nv_dobot_t *robot, const nv_ptp_jump_params_t *params);
 int nv_dobot_jump_enqueue(nv_dobot_t *robot, const nv_ptp_target_t *target, uint64_t *index);
 int nv_dobot_movl_relative_enqueue(nv_dobot_t *robot, const nv_ptp_delta_t *delta, uint64_t *index);
+int nv_dobot_ptp_get_joint_params(nv_dobot_t *robot, nv_ptp_joint_params_t *params);
+int nv_dobot_ptp_set_joint_params(nv_dobot_t *robot, const nv_ptp_joint_params_t *params);
+int nv_dobot_ptp_get_coordinate_params(nv_dobot_t *robot, nv_ptp_coordinate_params_t *params);
+int nv_dobot_ptp_set_coordinate_params(nv_dobot_t *robot, const nv_ptp_coordinate_params_t *params);
 
 #ifdef __cplusplus
 }

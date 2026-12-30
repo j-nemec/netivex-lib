@@ -278,4 +278,15 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     target_link_libraries(dobot_movl_relative PRIVATE netivex m)
     netivex_warnings(dobot_movl_relative)
 
+    add_executable(dobot_ptp_joint examples/dobot_ptp_joint.c)
+
+    target_link_libraries(dobot_ptp_joint PRIVATE netivex m)
+    netivex_warnings(dobot_ptp_joint)
+
+    add_executable(dobot_ptp_coordinate
+    examples/dobot_ptp_coordinate.c)
+
+    target_link_libraries(dobot_ptp_coordinate PRIVATE netivex m)
+    netivex_warnings(dobot_ptp_coordinate)
+
 endif()
