@@ -166,6 +166,12 @@ static void test_jump_params(void) {
     close(pair[1]);
 }
 
+static int enqueue_relative_for_test(nv_dobot_t *robot, const nv_ptp_target_t *target, uint64_t *index) {
+    const nv_ptp_delta_t delta = {.dx = target->x, .dy = target->y, .dz = target->z, .dr = target->r};
+
+    return nv_dobot_movl_relative_enqueue(robot, &delta, index);
+}
+
 int main(void) {
     test_ptp_frame(nv_dobot_movj_enqueue, 0x01, 0x69, "MOVJ");
     test_ptp_frame(nv_dobot_movl_enqueue, 0x02, 0x68, "MOVL");
@@ -174,6 +180,7 @@ int main(void) {
 
     test_jump_params();
     test_ptp_frame(nv_dobot_jump_enqueue, 0x00, 0x6A, "JUMP");
+    test_ptp_frame(enqueue_relative_for_test, 0x07, 0x63, "MOVL relative");
 
     puts("\nNetivex: All PTP tests passed.");
 

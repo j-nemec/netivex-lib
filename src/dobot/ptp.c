@@ -141,3 +141,14 @@ int nv_dobot_ptp_set_jump_params(nv_dobot_t *robot, const nv_ptp_jump_params_t *
 int nv_dobot_jump_enqueue(nv_dobot_t *robot, const nv_ptp_target_t *target, uint64_t *index) {
     return ptp_enqueue(robot, 0x00, target, index);
 }
+
+int nv_dobot_movl_relative_enqueue(nv_dobot_t *robot, const nv_ptp_delta_t *delta, uint64_t *index) {
+    if (delta == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+
+    nv_ptp_target_t wire_target = {.x = delta->dx, .y = delta->dy, .z = delta->dz, .r = delta->dr};
+
+    return ptp_enqueue(robot, 0x07, &wire_target, index);
+}

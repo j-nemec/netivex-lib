@@ -33,6 +33,13 @@ typedef struct {
 } nv_ptp_target_t;
 
 typedef struct {
+    float dx;
+    float dy;
+    float dz;
+    float dr;
+} nv_ptp_delta_t;
+
+typedef struct {
     float velocity_percent;
     float acceleration_percent;
 
@@ -69,6 +76,7 @@ int nv_dobot_movl_enqueue(nv_dobot_t *robot, const nv_ptp_target_t *target, uint
 int nv_dobot_ptp_get_jump_params(nv_dobot_t *robot, nv_ptp_jump_params_t *params);
 int nv_dobot_ptp_set_jump_params(nv_dobot_t *robot, const nv_ptp_jump_params_t *params);
 int nv_dobot_jump_enqueue(nv_dobot_t *robot, const nv_ptp_target_t *target, uint64_t *index);
+int nv_dobot_movl_relative_enqueue(nv_dobot_t *robot, const nv_ptp_delta_t *delta, uint64_t *index);
 
 #ifdef __cplusplus
 }
