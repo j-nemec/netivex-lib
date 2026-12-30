@@ -194,6 +194,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     	src/dobot/home.c
         src/dobot/ptp.c
         src/dobot/suction.c
+        src/dobot/io.c
     )
 
     target_include_directories(netivex PUBLIC
@@ -218,7 +219,21 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
         target_link_libraries(test_suction PRIVATE netivex)
         netivex_warnings(test_suction)
         add_test(NAME suction COMMAND test_suction)
+
+        add_executable(test_io tests/test_io.c)
+
+        target_include_directories(test_io PRIVATE
+            src/dobot
+            src/transport
+        )
+
+        target_link_libraries(test_io PRIVATE netivex)
+        netivex_warnings(test_io)
+        add_test(NAME io COMMAND test_io)
+
     endif()
+
+
 
     # Example using public API
     add_executable(dobot_pose
@@ -308,5 +323,11 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
 
     target_link_libraries(dobot_suction PRIVATE netivex)
     netivex_warnings(dobot_suction)
+
+    add_executable(dobot_digital_output
+    examples/dobot_digital_output.c)
+
+    target_link_libraries(dobot_digital_output PRIVATE netivex)
+    netivex_warnings(dobot_digital_output)
 
 endif()

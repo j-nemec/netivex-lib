@@ -74,6 +74,14 @@ typedef struct {
     uint8_t sucking;
 } nv_suction_state_t;
 
+typedef enum {
+    NV_IO_MODE_DUMMY = 0,
+    NV_IO_MODE_DO = 1,
+    NV_IO_MODE_PWM = 2,
+    NV_IO_MODE_DI = 3,
+    NV_IO_MODE_ADC = 4
+} nv_io_mode_t;
+
 int nv_dobot_open(nv_dobot_t **robot, const char *device);
 int nv_dobot_close(nv_dobot_t **robot);
 int nv_dobot_get_pose(nv_dobot_t *robot, nv_pose_t *pose);
@@ -100,6 +108,8 @@ int nv_dobot_ptp_get_coordinate_params(nv_dobot_t *robot, nv_ptp_coordinate_para
 int nv_dobot_ptp_set_coordinate_params(nv_dobot_t *robot, const nv_ptp_coordinate_params_t *params);
 int nv_dobot_suction_get(nv_dobot_t *robot, nv_suction_state_t *state);
 int nv_dobot_suction_set(nv_dobot_t *robot, const nv_suction_state_t *state);
+int nv_dobot_io_set_mode(nv_dobot_t *robot, unsigned int address, nv_io_mode_t mode);
+int nv_dobot_digital_output_set(nv_dobot_t *robot, unsigned int address, unsigned int level);
 
 #ifdef __cplusplus
 }
