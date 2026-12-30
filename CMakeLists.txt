@@ -242,6 +242,16 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
         netivex_warnings(test_queue_control)
         add_test(NAME queue_control COMMAND test_queue_control)
 
+        add_executable(test_communication tests/test_communication.c)
+
+        target_include_directories(test_communication PRIVATE
+            src/dobot
+            src/transport
+        )
+
+        target_link_libraries(test_communication PRIVATE netivex)
+        netivex_warnings(test_communication)
+        add_test(NAME communication COMMAND test_communication)
     endif()
 
 
@@ -365,5 +375,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
 
     target_link_libraries(dobot_pick_place PRIVATE netivex m)
     netivex_warnings(dobot_pick_place)
+
+
 
 endif()
