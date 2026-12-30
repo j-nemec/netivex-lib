@@ -6,11 +6,10 @@
 
 #include "netivex.h"
 
-#define MOVE_DISTANCE       10.0f
-#define POSITION_TOLERANCE   0.5f
-#define ANGLE_TOLERANCE      0.5f
-#define MOVE_TIMEOUT_MS     60000
-
+#define MOVE_DISTANCE 10.0f
+#define POSITION_TOLERANCE 0.5f
+#define ANGLE_TOLERANCE 0.5f
+#define MOVE_TIMEOUT_MS 60000
 
 static int check_alarms(nv_dobot_t *robot) {
     nv_alarms_t alarms;
@@ -28,7 +27,6 @@ static int check_alarms(nv_dobot_t *robot) {
     return 0;
 }
 
-
 static void print_pose(const nv_pose_t *pose) {
     printf("X = %.3f mm\n", pose->x);
     printf("Y = %.3f mm\n", pose->y);
@@ -36,15 +34,10 @@ static void print_pose(const nv_pose_t *pose) {
     printf("R = %.3f deg\n", pose->r);
 }
 
-
 static int pose_matches(const nv_pose_t *actual, const nv_ptp_target_t *target) {
-    return
-        fabsf(actual->x - target->x) <= POSITION_TOLERANCE &&
-        fabsf(actual->y - target->y) <= POSITION_TOLERANCE &&
-        fabsf(actual->z - target->z) <= POSITION_TOLERANCE &&
-        fabsf(actual->r - target->r) <= ANGLE_TOLERANCE;
+    return fabsf(actual->x - target->x) <= POSITION_TOLERANCE && fabsf(actual->y - target->y) <= POSITION_TOLERANCE &&
+           fabsf(actual->z - target->z) <= POSITION_TOLERANCE && fabsf(actual->r - target->r) <= ANGLE_TOLERANCE;
 }
-
 
 int main(void) {
     nv_dobot_t *robot = NULL;
@@ -72,20 +65,13 @@ int main(void) {
 
     step = "Check initial alarms";
 
-    if (check_alarms(robot) < 0)
-        goto error;
+    if (check_alarms(robot) < 0) goto error;
 
     step = "Get initial pose";
 
-    if (nv_dobot_get_pose(robot, &start) < 0)
-        goto error;
+    if (nv_dobot_get_pose(robot, &start) < 0) goto error;
 
-    nv_ptp_target_t initial = {
-        .x = start.x,
-        .y = start.y,
-        .z = start.z,
-        .r = start.r
-    };
+    nv_ptp_target_t initial = {.x = start.x, .y = start.y, .z = start.z, .r = start.r};
 
     nv_ptp_target_t target = initial;
 
@@ -107,8 +93,7 @@ int main(void) {
 
     fflush(stdout);
 
-    if (fgets(input, sizeof(input), stdin) == NULL ||
-        strcmp(input, "ANO\n") != 0) {
+    if (fgets(input, sizeof(input), stdin) == NULL || strcmp(input, "ANO\n") != 0) {
         printf("Movement cancelled.\n");
         nv_dobot_close(&robot);
         return 0;
@@ -188,9 +173,9 @@ int main(void) {
 
     step = "Stop queue after movement";
 
-    stop_needed = 0;
-
     if (nv_dobot_queue_stop(robot) < 0) goto error;
+
+    stop_needed = 0;
 
     step = "Get final pose";
 

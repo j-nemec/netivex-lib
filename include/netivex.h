@@ -60,6 +60,7 @@ int nv_dobot_queue_wait(nv_dobot_t *robot, uint64_t target_index, int timeout_ms
 int nv_dobot_ptp_get_common_params(nv_dobot_t *robot, nv_ptp_common_params_t *params);
 int nv_dobot_ptp_set_common_params(nv_dobot_t *robot, const nv_ptp_common_params_t *params);
 int nv_dobot_movj_enqueue(nv_dobot_t *robot, const nv_ptp_target_t *target, uint64_t *index);
+int nv_dobot_movl_enqueue(nv_dobot_t *robot, const nv_ptp_target_t *target, uint64_t *index);
 
 #ifdef __cplusplus
 }

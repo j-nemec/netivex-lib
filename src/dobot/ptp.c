@@ -16,13 +16,9 @@ int nv_dobot_ptp_get_common_params(nv_dobot_t *robot, nv_ptp_common_params_t *pa
         return -1;
     }
 
-    nv_ptp_common_params_t result = {
-        .velocity_percent =
-            nv_decode_f32_le(response),
+    nv_ptp_common_params_t result = {.velocity_percent = nv_decode_f32_le(response),
 
-        .acceleration_percent =
-            nv_decode_f32_le(response + 4)
-    };
+                                     .acceleration_percent = nv_decode_f32_le(response + 4)};
 
     if (!isfinite(result.velocity_percent) || !isfinite(result.acceleration_percent)) {
         robot->communication_ok = 0;
@@ -41,11 +37,8 @@ int nv_dobot_ptp_set_common_params(nv_dobot_t *robot, const nv_ptp_common_params
         return -1;
     }
 
-    if (!isfinite(params->velocity_percent) ||
-        !isfinite(params->acceleration_percent) ||
-        params->velocity_percent < 1.0f ||
-        params->velocity_percent > 100.0f ||
-        params->acceleration_percent < 1.0f ||
+    if (!isfinite(params->velocity_percent) || !isfinite(params->acceleration_percent) ||
+        params->velocity_percent < 1.0f || params->velocity_percent > 100.0f || params->acceleration_percent < 1.0f ||
         params->acceleration_percent > 100.0f) {
 
         errno = EINVAL;
@@ -67,10 +60,7 @@ static int ptp_enqueue(nv_dobot_t *robot, uint8_t mode, const nv_ptp_target_t *t
         return -1;
     }
 
-    if (!isfinite(target->x) ||
-        !isfinite(target->y) ||
-        !isfinite(target->z) ||
-        !isfinite(target->r)) {
+    if (!isfinite(target->x) || !isfinite(target->y) || !isfinite(target->z) || !isfinite(target->r)) {
 
         errno = EINVAL;
         return -1;
@@ -81,9 +71,9 @@ static int ptp_enqueue(nv_dobot_t *robot, uint8_t mode, const nv_ptp_target_t *t
 
     params[0] = mode;
 
-    nv_encode_f32_le(params + 1,  target->x);
-    nv_encode_f32_le(params + 5,  target->y);
-    nv_encode_f32_le(params + 9,  target->z);
+    nv_encode_f32_le(params + 1, target->x);
+    nv_encode_f32_le(params + 5, target->y);
+    nv_encode_f32_le(params + 9, target->z);
     nv_encode_f32_le(params + 13, target->r);
 
     if (nv_dobot_exchange(robot, 0x54, 0x03, params, sizeof(params), response, sizeof(response)) < 0) {
@@ -95,7 +85,10 @@ static int ptp_enqueue(nv_dobot_t *robot, uint8_t mode, const nv_ptp_target_t *t
     return 0;
 }
 
-
 int nv_dobot_movj_enqueue(nv_dobot_t *robot, const nv_ptp_target_t *target, uint64_t *index) {
     return ptp_enqueue(robot, 0x01, target, index);
+}
+
+int nv_dobot_movl_enqueue(nv_dobot_t *robot, const nv_ptp_target_t *target, uint64_t *index) {
+    return ptp_enqueue(robot, 0x02, target, index);
 }

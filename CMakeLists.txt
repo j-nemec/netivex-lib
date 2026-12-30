@@ -258,4 +258,9 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     target_link_libraries(dobot_movj PRIVATE netivex m)
     netivex_warnings(dobot_movj)
 
+    add_executable(dobot_movl examples/dobot_movl.c)
+
+    target_link_libraries(dobot_movl PRIVATE netivex m)
+    netivex_warnings(dobot_movl)
+
 endif()
