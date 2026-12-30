@@ -38,6 +38,11 @@ typedef struct {
 
 } nv_ptp_common_params_t;
 
+typedef struct {
+    float jump_height_mm;
+    float z_limit_mm;
+} nv_ptp_jump_params_t;
+
 #define NV_ALARM_BYTES 16u
 #define NV_ALARM_COUNT (NV_ALARM_BYTES * 8u)
 
@@ -61,6 +66,9 @@ int nv_dobot_ptp_get_common_params(nv_dobot_t *robot, nv_ptp_common_params_t *pa
 int nv_dobot_ptp_set_common_params(nv_dobot_t *robot, const nv_ptp_common_params_t *params);
 int nv_dobot_movj_enqueue(nv_dobot_t *robot, const nv_ptp_target_t *target, uint64_t *index);
 int nv_dobot_movl_enqueue(nv_dobot_t *robot, const nv_ptp_target_t *target, uint64_t *index);
+int nv_dobot_ptp_get_jump_params(nv_dobot_t *robot, nv_ptp_jump_params_t *params);
+int nv_dobot_ptp_set_jump_params(nv_dobot_t *robot, const nv_ptp_jump_params_t *params);
+int nv_dobot_jump_enqueue(nv_dobot_t *robot, const nv_ptp_target_t *target, uint64_t *index);
 
 #ifdef __cplusplus
 }

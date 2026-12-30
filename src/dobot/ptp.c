@@ -92,3 +92,52 @@ int nv_dobot_movj_enqueue(nv_dobot_t *robot, const nv_ptp_target_t *target, uint
 int nv_dobot_movl_enqueue(nv_dobot_t *robot, const nv_ptp_target_t *target, uint64_t *index) {
     return ptp_enqueue(robot, 0x02, target, index);
 }
+
+int nv_dobot_ptp_get_jump_params(nv_dobot_t *robot, nv_ptp_jump_params_t *params) {
+    if (robot == NULL || params == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+
+    uint8_t response[8];
+
+    if (nv_dobot_exchange(robot, 0x52, 0x00, NULL, 0, response, sizeof(response)) < 0) {
+        return -1;
+    }
+
+    nv_ptp_jump_params_t result = {.jump_height_mm = nv_decode_f32_le(response),
+                                   .z_limit_mm = nv_decode_f32_le(response + 4)};
+
+    if (!isfinite(result.jump_height_mm) || !isfinite(result.z_limit_mm)) {
+        robot->communication_ok = 0;
+        errno = EPROTO;
+        return -1;
+    }
+
+    *params = result;
+
+    return 0;
+}
+
+int nv_dobot_ptp_set_jump_params(nv_dobot_t *robot, const nv_ptp_jump_params_t *params) {
+    if (robot == NULL || params == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+
+    if (!isfinite(params->jump_height_mm) || !isfinite(params->z_limit_mm) || params->jump_height_mm < 0.0f) {
+        errno = EINVAL;
+        return -1;
+    }
+
+    uint8_t data[8];
+
+    nv_encode_f32_le(data, params->jump_height_mm);
+    nv_encode_f32_le(data + 4, params->z_limit_mm);
+
+    return nv_dobot_exchange(robot, 0x52, 0x01, data, sizeof(data), NULL, 0);
+}
+
+int nv_dobot_jump_enqueue(nv_dobot_t *robot, const nv_ptp_target_t *target, uint64_t *index) {
+    return ptp_enqueue(robot, 0x00, target, index);
+}
