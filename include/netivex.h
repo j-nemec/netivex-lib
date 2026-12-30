@@ -69,6 +69,11 @@ typedef struct {
     uint8_t bits[NV_ALARM_BYTES];
 } nv_alarms_t;
 
+typedef struct {
+    uint8_t enabled;
+    uint8_t sucking;
+} nv_suction_state_t;
+
 int nv_dobot_open(nv_dobot_t **robot, const char *device);
 int nv_dobot_close(nv_dobot_t **robot);
 int nv_dobot_get_pose(nv_dobot_t *robot, nv_pose_t *pose);
@@ -93,6 +98,8 @@ int nv_dobot_ptp_get_joint_params(nv_dobot_t *robot, nv_ptp_joint_params_t *para
 int nv_dobot_ptp_set_joint_params(nv_dobot_t *robot, const nv_ptp_joint_params_t *params);
 int nv_dobot_ptp_get_coordinate_params(nv_dobot_t *robot, nv_ptp_coordinate_params_t *params);
 int nv_dobot_ptp_set_coordinate_params(nv_dobot_t *robot, const nv_ptp_coordinate_params_t *params);
+int nv_dobot_suction_get(nv_dobot_t *robot, nv_suction_state_t *state);
+int nv_dobot_suction_set(nv_dobot_t *robot, const nv_suction_state_t *state);
 
 #ifdef __cplusplus
 }
