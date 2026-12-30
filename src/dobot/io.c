@@ -36,3 +36,31 @@ int nv_dobot_io_set_mode(nv_dobot_t *robot, unsigned int address, nv_io_mode_t m
 
     return nv_dobot_exchange(robot, 0x82, 0x01, params, sizeof(params), NULL, 0);
 }
+
+int nv_dobot_io_get_adc(nv_dobot_t *robot, unsigned int address, uint16_t *value) {
+    if (robot == NULL || value == NULL || address < 1u || address > 20u) {
+        errno = EINVAL;
+        return -1;
+    }
+
+    uint8_t param = (uint8_t)address;
+    uint8_t response[3];
+
+    if (nv_dobot_exchange(robot, 0x86, 0x00, &param, sizeof(param), response, sizeof(response)) < 0) {
+        return -1;
+    }
+
+    // Decode uint16_t Little Endian
+    uint16_t raw = (uint16_t)(response[1] | ((uint16_t)response[2] << 8));
+
+    // Validate returned address and ADC range
+    if (response[0] != (uint8_t)address || raw > 4095u) {
+        robot->communication_ok = 0;
+        errno = EPROTO;
+        return -1;
+    }
+
+    *value = raw;
+
+    return 0;
+}

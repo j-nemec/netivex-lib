@@ -123,10 +123,60 @@ static void test_io_set_mode(void) {
     close(pair[1]);
 }
 
+static void test_adc(void) {
+    int pair[2];
+
+    assert(socketpair(AF_UNIX, SOCK_STREAM | SOCK_NONBLOCK, 0, pair) == 0);
+
+    nv_dobot_t robot = {.serial = {.fd = pair[0]}, .timeout_ms = 1000, .communication_ok = 1};
+
+    const uint8_t expected[] = {0xAA, 0xAA, 0x03, 0x86, 0x00, 0x0F, 0x6B};
+
+    const uint8_t response[] = {0xAA, 0xAA, 0x05, 0x86, 0x00, 0x0F, 0xFF, 0x0F, 0x5D};
+
+    uint16_t value = 0;
+
+    assert(write(pair[1], response, sizeof(response)) == (ssize_t)sizeof(response));
+    assert(nv_dobot_io_get_adc(&robot, 15, &value) == 0);
+
+    assert(value == 4095u);
+
+    assert_tx(pair[1], expected, sizeof(expected));
+
+    puts("[OK] EIO15 ADC reading");
+
+    // Invalid arguments
+    assert(nv_dobot_io_get_adc(&robot, 0, &value) == -1);
+    assert(errno == EINVAL);
+    assert(nv_dobot_io_get_adc(&robot, 15, NULL) == -1);
+    assert(errno == EINVAL);
+    assert(value == 4095u);
+    assert(robot.communication_ok == 1);
+
+    puts("[OK] Invalid ADC arguments rejected");
+
+    // Invalid ADC value: 4096
+    const uint8_t invalid_response[] = {0xAA, 0xAA, 0x05, 0x86, 0x00, 0x0F, 0x00, 0x10, 0x5B};
+
+    assert(write(pair[1], invalid_response, sizeof(invalid_response)) == (ssize_t)sizeof(invalid_response));
+    assert(nv_dobot_io_get_adc(&robot, 15, &value) == -1);
+
+    assert(errno == EPROTO);
+    assert(value == 4095u);
+    assert(robot.communication_ok == 0);
+
+    assert_tx(pair[1], expected, sizeof(expected));
+
+    puts("[OK] Invalid ADC response rejected");
+
+    close(pair[0]);
+    close(pair[1]);
+}
+
 int main(void) {
     test_io_set_mode();
     test_digital_output();
-
+    test_adc();
     puts("\nNetivex: All I/O tests passed.");
 
     return 0;

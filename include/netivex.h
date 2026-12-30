@@ -74,6 +74,30 @@ typedef struct {
     uint8_t sucking;
 } nv_suction_state_t;
 
+/*
+ * IMPORTANT:
+ *
+ * Dobot Communication Protocol V1.1.5
+ * swaps DO and PWM enumeration values.
+ *
+ * The DO value follows API Description V1.2.3
+ * and was verified using USB packet captures
+ * and physical voltage measurements:
+ *
+ * EIO13: 5.0 V
+ * EIO14: 3.3 V
+ *
+ * Wireshark saved me, and my head still hurts.
+ *
+ * Dedicated to all future explorers of the
+ * endless universe of serial communication,
+ * ever-changing firmware, and the mysterious
+ * implementations of Dobot.
+ *
+ * Trust the measurements, not just the documentation.
+ *
+ * Josef Nemec, December 30, 2026
+ */
 typedef enum {
     NV_IO_MODE_DUMMY = 0,
     NV_IO_MODE_DO = 1,
@@ -110,6 +134,8 @@ int nv_dobot_suction_get(nv_dobot_t *robot, nv_suction_state_t *state);
 int nv_dobot_suction_set(nv_dobot_t *robot, const nv_suction_state_t *state);
 int nv_dobot_io_set_mode(nv_dobot_t *robot, unsigned int address, nv_io_mode_t mode);
 int nv_dobot_digital_output_set(nv_dobot_t *robot, unsigned int address, unsigned int level);
+int nv_dobot_io_get_adc(nv_dobot_t *robot, unsigned int address, uint16_t *value);
+int nv_dobot_queue_force_stop(nv_dobot_t *robot);
 
 #ifdef __cplusplus
 }

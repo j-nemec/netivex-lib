@@ -58,6 +58,10 @@ int nv_dobot_queue_stop(nv_dobot_t *robot) {
     return queue_command(robot, 0xF1);
 }
 
+int nv_dobot_queue_force_stop(nv_dobot_t *robot) {
+    return queue_command(robot, 0xF2);
+}
+
 int nv_dobot_queue_clear(nv_dobot_t *robot) {
     return queue_command(robot, 0xF5);
 }
@@ -111,10 +115,7 @@ int nv_dobot_queue_wait(nv_dobot_t *robot, uint64_t target_index, int timeout_ms
 
         int pause_ms = remaining < 200 ? remaining : 200;
 
-        struct timespec pause = {
-            .tv_sec = pause_ms / 1000,
-            .tv_nsec = (pause_ms % 1000) * 1000000L
-        };
+        struct timespec pause = {.tv_sec = pause_ms / 1000, .tv_nsec = (pause_ms % 1000) * 1000000L};
 
         if (nanosleep(&pause, NULL) < 0 && errno != EINTR) return -1;
     }

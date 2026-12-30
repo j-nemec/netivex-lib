@@ -231,6 +231,17 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
         netivex_warnings(test_io)
         add_test(NAME io COMMAND test_io)
 
+        add_executable(test_queue_control tests/test_queue_control.c)
+
+        target_include_directories(test_queue_control PRIVATE
+            src/dobot
+            src/transport
+        )
+
+        target_link_libraries(test_queue_control PRIVATE netivex)
+        netivex_warnings(test_queue_control)
+        add_test(NAME queue_control COMMAND test_queue_control)
+
     endif()
 
 
@@ -329,5 +340,30 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
 
     target_link_libraries(dobot_digital_output PRIVATE netivex)
     netivex_warnings(dobot_digital_output)
+
+    add_executable(dobot_adc examples/dobot_adc.c)
+
+    target_link_libraries(dobot_adc PRIVATE netivex)
+    netivex_warnings(dobot_adc)
+
+    add_executable(dobot_adc_loopback examples/dobot_adc_loopback.c)
+
+    target_link_libraries(dobot_adc_loopback PRIVATE netivex)
+    netivex_warnings(dobot_adc_loopback)
+
+    add_executable(dobot_force_stop examples/dobot_force_stop.c)
+
+    target_link_libraries(dobot_force_stop PRIVATE netivex)
+    netivex_warnings(dobot_force_stop)
+
+    add_executable(dobot_queue_sequence examples/dobot_queue_sequence.c)
+
+    target_link_libraries(dobot_queue_sequence PRIVATE netivex m)
+    netivex_warnings(dobot_queue_sequence)
+
+    add_executable(dobot_pick_place examples/dobot_pick_place.c)
+
+    target_link_libraries(dobot_pick_place PRIVATE netivex m)
+    netivex_warnings(dobot_pick_place)
 
 endif()
