@@ -9,7 +9,7 @@
 #include <stddef.h>
 #include <time.h>
 
-static int queue_get_index_until(nv_dobot_t *robot, uint64_t *index, int64_t deadline) {
+int nv_dobot_queue_get_index_until(nv_dobot_t *robot, uint64_t *index, int64_t deadline) {
     if (robot == NULL || index == NULL) {
         errno = EINVAL;
         return -1;
@@ -38,7 +38,16 @@ int nv_dobot_queue_get_index(nv_dobot_t *robot, uint64_t *index) {
         return -1;
     }
 
-    return queue_get_index_until(robot, index, deadline);
+    return nv_dobot_queue_get_index_until(robot, index, deadline);
+}
+
+static int queue_command_until(nv_dobot_t *robot, uint8_t id, int64_t deadline) {
+    if (robot == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+
+    return nv_dobot_exchange_until(robot, id, 0x01, NULL, 0, NULL, 0, deadline);
 }
 
 static int queue_command(nv_dobot_t *robot, uint8_t id) {
@@ -47,7 +56,11 @@ static int queue_command(nv_dobot_t *robot, uint8_t id) {
         return -1;
     }
 
-    return nv_dobot_exchange(robot, id, 0x01, NULL, 0, NULL, 0);
+    int64_t deadline;
+
+    if (nv_serial_make_deadline(robot->timeout_ms, &deadline) < 0) return -1;
+
+    return queue_command_until(robot, id, deadline);
 }
 
 int nv_dobot_queue_start(nv_dobot_t *robot) {
@@ -76,6 +89,15 @@ int nv_dobot_queue_wait(nv_dobot_t *robot, uint64_t target_index, int timeout_ms
 
     if (nv_serial_make_deadline(timeout_ms, &deadline) < 0) return -1;
 
+    return nv_dobot_queue_wait_until(robot, target_index, deadline);
+}
+
+int nv_dobot_queue_wait_until(nv_dobot_t *robot, uint64_t target_index, int64_t deadline) {
+    if (robot == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+
     uint64_t previous_index = 0;
     int have_previous = 0;
 
@@ -83,7 +105,7 @@ int nv_dobot_queue_wait(nv_dobot_t *robot, uint64_t target_index, int timeout_ms
         uint64_t current_index;
         nv_alarms_t alarms;
 
-        if (queue_get_index_until(robot, &current_index, deadline) < 0) {
+        if (nv_dobot_queue_get_index_until(robot, &current_index, deadline) < 0) {
             return -1;
         }
 
@@ -119,4 +141,12 @@ int nv_dobot_queue_wait(nv_dobot_t *robot, uint64_t target_index, int timeout_ms
 
         if (nanosleep(&pause, NULL) < 0 && errno != EINTR) return -1;
     }
+}
+
+int nv_dobot_queue_start_until(nv_dobot_t *robot, int64_t deadline) {
+    return queue_command_until(robot, 0xF0, deadline);
+}
+
+int nv_dobot_queue_stop_until(nv_dobot_t *robot, int64_t deadline) {
+    return queue_command_until(robot, 0xF1, deadline);
 }

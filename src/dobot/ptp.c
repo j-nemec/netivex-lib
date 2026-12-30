@@ -54,14 +54,20 @@ int nv_dobot_ptp_set_common_params(nv_dobot_t *robot, const nv_ptp_common_params
     return nv_dobot_exchange(robot, 0x53, 0x01, data, sizeof(data), NULL, 0);
 }
 
-static int ptp_enqueue(nv_dobot_t *robot, uint8_t mode, const nv_ptp_target_t *target, uint64_t *index) {
+int nv_dobot_ptp_enqueue_until(nv_dobot_t *robot, nv_ptp_mode_t mode, const nv_ptp_target_t *target, uint64_t *index,
+                               int64_t deadline) {
     if (robot == NULL || target == NULL || index == NULL) {
         errno = EINVAL;
         return -1;
     }
 
-    if (!isfinite(target->x) || !isfinite(target->y) || !isfinite(target->z) || !isfinite(target->r)) {
+    if (mode != NV_PTP_MODE_JUMP && mode != NV_PTP_MODE_MOVJ && mode != NV_PTP_MODE_MOVL &&
+        mode != NV_PTP_MODE_MOVL_RELATIVE) {
+        errno = EINVAL;
+        return -1;
+    }
 
+    if (!isfinite(target->x) || !isfinite(target->y) || !isfinite(target->z) || !isfinite(target->r)) {
         errno = EINVAL;
         return -1;
     }
@@ -69,20 +75,35 @@ static int ptp_enqueue(nv_dobot_t *robot, uint8_t mode, const nv_ptp_target_t *t
     uint8_t params[17];
     uint8_t response[8];
 
-    params[0] = mode;
+    params[0] = (uint8_t)mode;
 
     nv_encode_f32_le(params + 1, target->x);
     nv_encode_f32_le(params + 5, target->y);
     nv_encode_f32_le(params + 9, target->z);
     nv_encode_f32_le(params + 13, target->r);
 
-    if (nv_dobot_exchange(robot, 0x54, 0x03, params, sizeof(params), response, sizeof(response)) < 0) {
+    if (nv_dobot_exchange_until(robot, 0x54, 0x03, params, sizeof(params), response, sizeof(response), deadline) < 0) {
         return -1;
     }
 
     *index = nv_decode_u64_le(response);
 
     return 0;
+}
+
+static int ptp_enqueue(nv_dobot_t *robot, nv_ptp_mode_t mode, const nv_ptp_target_t *target, uint64_t *index) {
+    if (robot == NULL || target == NULL || index == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+
+    int64_t deadline;
+
+    if (nv_serial_make_deadline(robot->timeout_ms, &deadline) < 0) {
+        return -1;
+    }
+
+    return nv_dobot_ptp_enqueue_until(robot, mode, target, index, deadline);
 }
 
 int nv_dobot_movj_enqueue(nv_dobot_t *robot, const nv_ptp_target_t *target, uint64_t *index) {
