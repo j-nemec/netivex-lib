@@ -1,0 +1,16 @@
+date,platform,revision,phase,output_eio14,input_eio15_adc,sample_index
+2026-12-31,arm64,eaebc83,low_1,0,8,1
+2026-12-31,arm64,eaebc83,low_1,0,6,2
+2026-12-31,arm64,eaebc83,low_1,0,6,3
+2026-12-31,arm64,eaebc83,low_1,0,6,4
+2026-12-31,arm64,eaebc83,low_1,0,6,5
+2026-12-31,arm64,eaebc83,high,1,2037,1
+2026-12-31,arm64,eaebc83,high,1,2039,2
+2026-12-31,arm64,eaebc83,high,1,2040,3
+2026-12-31,arm64,eaebc83,high,1,2039,4
+2026-12-31,arm64,eaebc83,high,1,2039,5
+2026-12-31,arm64,eaebc83,low_2,0,8,1
+2026-12-31,arm64,eaebc83,low_2,0,6,2
+2026-12-31,arm64,eaebc83,low_2,0,6,3
+2026-12-31,arm64,eaebc83,low_2,0,6,4
+2026-12-31,arm64,eaebc83,low_2,0,8,5

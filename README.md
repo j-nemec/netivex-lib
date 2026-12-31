@@ -43,6 +43,18 @@ The current implementation has been built and tested on Linux x86-64 (Kubuntu), 
 
 Physical motion verification used the robot's reported pose; this is not an independent measurement of mechanical accuracy. Digital output voltage was measured externally and ADC loopback was tested using a verified resistor divider.
 
+### Raspberry Pi ARM64 validation
+
+On December 31, 2026, Netivex-lib v0.2.0 was successfully
+compiled and tested on a Raspberry Pi 4 Model B Rev 1.5
+running 64-bit Raspberry Pi OS (Debian 13 Trixie).
+
+All 12 C test suites and 10 Python integration tests passed.
+Selected physical robot operations were successfully verified
+without any source code modifications.
+
+[ARM64 validation report](docs/experiments/2026-12-31/raspberry_pi_arm64.md)
+
 ## Architecture
 
 ```text
