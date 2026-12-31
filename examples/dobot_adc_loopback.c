@@ -39,7 +39,7 @@ int main(void) {
     }
 
     // Configure analog input first
-    if (nv_dobot_io_set_mode(robot, ADC_ADDRESS, NV_IO_MODE_ADC) < 0) {
+    if (nv_dobot_pin_mode(robot, ADC_ADDRESS, NV_IO_MODE_ADC) < 0) {
         perror("Configure ADC");
         goto cleanup;
     }
@@ -49,7 +49,7 @@ int main(void) {
     // Configure digital output
     output_attempted = 1;
 
-    if (nv_dobot_io_set_mode(robot, OUTPUT_ADDRESS, NV_IO_MODE_DO) < 0) {
+    if (nv_dobot_pin_mode(robot, OUTPUT_ADDRESS, NV_IO_MODE_DO) < 0) {
         perror("Configure digital output");
         goto cleanup;
     }
@@ -60,7 +60,7 @@ int main(void) {
     for (size_t phase = 0; phase < sizeof(levels) / sizeof(levels[0]); phase++) {
         printf("\n--- EIO14 %s ---\n", levels[phase] ? "HIGH" : "LOW");
 
-        if (nv_dobot_digital_output_set(robot, OUTPUT_ADDRESS, levels[phase]) < 0) {
+        if (nv_dobot_digital_write(robot, OUTPUT_ADDRESS, levels[phase]) < 0) {
             perror("Set digital output");
             goto cleanup;
         }
@@ -70,7 +70,7 @@ int main(void) {
 
             sleep(1);
 
-            if (nv_dobot_io_get_adc(robot, ADC_ADDRESS, &value) < 0) {
+            if (nv_dobot_analog_read(robot, ADC_ADDRESS, &value) < 0) {
                 perror("Read ADC");
                 goto cleanup;
             }
@@ -86,7 +86,7 @@ cleanup:
 
     // Always try to leave the output LOW
     if (output_attempted) {
-        if (nv_dobot_digital_output_set(robot, OUTPUT_ADDRESS, 0) < 0) {
+        if (nv_dobot_digital_write(robot, OUTPUT_ADDRESS, 0) < 0) {
             fprintf(stderr, "WARNING: Output LOW not confirmed!\n");
             result = 1;
         }

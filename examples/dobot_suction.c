@@ -6,13 +6,23 @@
 #include "netivex.h"
 
 static int set_and_verify(nv_dobot_t *robot, uint8_t enabled, uint8_t sucking) {
-    const nv_suction_state_t requested = {.enabled = enabled, .sucking = sucking};
-
     nv_suction_state_t actual;
 
-    if (nv_dobot_suction_set(robot, &requested) < 0) return -1;
-    if (nv_dobot_suction_get(robot, &actual) < 0) return -1;
+    int result;
 
+    if (enabled == 1 && sucking == 1) {
+        result = nv_dobot_suction_on(robot);
+    } else if (enabled == 1 && sucking == 0) {
+        result = nv_dobot_suction_off(robot);
+    } else if (enabled == 0 && sucking == 0) {
+        result = nv_dobot_suction_disable(robot);
+    } else {
+        errno = EINVAL;
+        return -1;
+    }
+
+    if (result < 0) return -1;
+    if (nv_dobot_suction_get(robot, &actual) < 0) return -1;
     if (actual.enabled != enabled || actual.sucking != sucking) {
         errno = EPROTO;
         return -1;

@@ -266,6 +266,11 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
         add_test(NAME motion COMMAND test_motion)
         set_tests_properties(motion PROPERTIES TIMEOUT 20)
 
+        add_executable(dobot_highlevel examples/dobot_highlevel.c)
+
+        target_link_libraries(dobot_highlevel PRIVATE netivex m)
+        netivex_warnings(dobot_highlevel)
+
     endif()
 
 

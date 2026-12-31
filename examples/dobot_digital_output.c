@@ -30,14 +30,14 @@ int main(void) {
         return 1;
     }
 
-    if (nv_dobot_io_set_mode(robot, OUTPUT_ADDRESS, NV_IO_MODE_DO) < 0) {
+    if (nv_dobot_pin_mode(robot, OUTPUT_ADDRESS, NV_IO_MODE_DO) < 0) {
         perror("Configure digital output");
         goto error;
     }
 
     printf("[OK] EIO13 configured as digital output\n");
 
-    if (nv_dobot_digital_output_set(robot, OUTPUT_ADDRESS, 0) < 0) {
+    if (nv_dobot_digital_write(robot, OUTPUT_ADDRESS, 0) < 0) {
         perror("Initial LOW");
         goto error;
     }
@@ -46,7 +46,7 @@ int main(void) {
 
     sleep(1);
 
-    if (nv_dobot_digital_output_set(robot, OUTPUT_ADDRESS, 1) < 0) {
+    if (nv_dobot_digital_write(robot, OUTPUT_ADDRESS, 1) < 0) {
         perror("HIGH");
         goto error;
     }
@@ -58,7 +58,7 @@ int main(void) {
 
     sleep(10);
 
-    if (nv_dobot_digital_output_set(robot, OUTPUT_ADDRESS, 0) < 0) {
+    if (nv_dobot_digital_write(robot, OUTPUT_ADDRESS, 0) < 0) {
         perror("Final LOW");
         goto error;
     }
@@ -75,7 +75,7 @@ int main(void) {
     return 0;
 
 error:
-    if (nv_dobot_digital_output_set(robot, OUTPUT_ADDRESS, 0) < 0) {
+    if (nv_dobot_digital_write(robot, OUTPUT_ADDRESS, 0) < 0) {
         fprintf(stderr, "WARNING: Output LOW not confirmed!\n");
     }
 
