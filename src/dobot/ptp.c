@@ -21,7 +21,7 @@ int nv_dobot_ptp_get_common_params(nv_dobot_t *robot, nv_ptp_common_params_t *pa
                                      .acceleration_percent = nv_decode_f32_le(response + 4)};
 
     if (!isfinite(result.velocity_percent) || !isfinite(result.acceleration_percent)) {
-        robot->communication_ok = 0;
+        nv_dobot_invalidate_communication(robot);
         errno = EPROTO;
         return -1;
     }
@@ -130,7 +130,7 @@ int nv_dobot_ptp_get_jump_params(nv_dobot_t *robot, nv_ptp_jump_params_t *params
                                    .z_limit_mm = nv_decode_f32_le(response + 4)};
 
     if (!isfinite(result.jump_height_mm) || !isfinite(result.z_limit_mm)) {
-        robot->communication_ok = 0;
+        nv_dobot_invalidate_communication(robot);
         errno = EPROTO;
         return -1;
     }
@@ -194,7 +194,7 @@ int nv_dobot_ptp_get_joint_params(nv_dobot_t *robot, nv_ptp_joint_params_t *para
         result.acceleration[i] = nv_decode_f32_le(response + 16 + i * 4);
 
         if (!isfinite(result.velocity[i]) || !isfinite(result.acceleration[i])) {
-            robot->communication_ok = 0;
+            nv_dobot_invalidate_communication(robot);
             errno = EPROTO;
             return -1;
         }
@@ -254,7 +254,7 @@ int nv_dobot_ptp_get_coordinate_params(nv_dobot_t *robot, nv_ptp_coordinate_para
                                          .r_acceleration = nv_decode_f32_le(response + 12)};
 
     if (!coordinate_params_finite(&result)) {
-        robot->communication_ok = 0;
+        nv_dobot_invalidate_communication(robot);
         errno = EPROTO;
         return -1;
     }

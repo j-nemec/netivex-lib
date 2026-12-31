@@ -136,6 +136,56 @@ int nv_dobot_io_set_mode(nv_dobot_t *robot, unsigned int address, nv_io_mode_t m
 int nv_dobot_digital_output_set(nv_dobot_t *robot, unsigned int address, unsigned int level);
 int nv_dobot_io_get_adc(nv_dobot_t *robot, unsigned int address, uint16_t *value);
 int nv_dobot_queue_force_stop(nv_dobot_t *robot);
+int nv_dobot_motion_prepare(nv_dobot_t *robot, int timeout_ms);
+
+/*
+ * Dobot high-level motion API
+ *
+ * Motion preparation explicitly stops queue execution
+ * and clears pending commands.
+ *
+ * Requires exclusive ownership of the robot connection.
+ * Concurrent calls are not supported.
+ *
+ * Motion functions are blocking and share a single
+ * operation deadline.
+ *
+ * Return value:
+ *   0  - success
+ *  -1  - failure (errno is set)
+ *
+ * A failed motion sequence invalidates motion readiness.
+ *
+ * A best-effort stop after failure may exceed the
+ * specified operation timeout.
+ *
+ * Successful completion confirms the expected queue
+ * index, not independent physical position accuracy.
+ *
+ * Queue control is not a safety-rated emergency stop.
+ */
+
+int nv_dobot_home(nv_dobot_t *robot, int timeout_ms);
+int nv_dobot_movj(nv_dobot_t *robot, const nv_ptp_target_t *target, int timeout_ms);
+int nv_dobot_movl(nv_dobot_t *robot, const nv_ptp_target_t *target, int timeout_ms);
+int nv_dobot_jump(nv_dobot_t *robot, const nv_ptp_target_t *target, int timeout_ms);
+int nv_dobot_movl_relative(nv_dobot_t *robot, const nv_ptp_delta_t *delta, int timeout_ms);
+
+/*
+ * Dobot high-level I/O API
+ */
+
+int nv_dobot_pin_mode(nv_dobot_t *robot, unsigned int pin, nv_io_mode_t mode);
+int nv_dobot_digital_write(nv_dobot_t *robot, unsigned int pin, unsigned int value);
+int nv_dobot_analog_read(nv_dobot_t *robot, unsigned int pin, uint16_t *value);
+
+/*
+ * Dobot high-level suction API
+ */
+
+int nv_dobot_suction_on(nv_dobot_t *robot);
+int nv_dobot_suction_off(nv_dobot_t *robot);
+int nv_dobot_suction_disable(nv_dobot_t *robot);
 
 #ifdef __cplusplus
 }

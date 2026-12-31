@@ -195,6 +195,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
         src/dobot/ptp.c
         src/dobot/suction.c
         src/dobot/io.c
+        src/dobot/motion.c
     )
 
     target_include_directories(netivex PUBLIC
@@ -252,6 +253,19 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
         target_link_libraries(test_communication PRIVATE netivex)
         netivex_warnings(test_communication)
         add_test(NAME communication COMMAND test_communication)
+
+        add_executable(test_motion tests/test_motion.c)
+
+        target_include_directories(test_motion PRIVATE
+            src/dobot
+            src/transport
+        )
+
+        target_link_libraries(test_motion PRIVATE netivex)
+        netivex_warnings(test_motion)
+        add_test(NAME motion COMMAND test_motion)
+        set_tests_properties(motion PROPERTIES TIMEOUT 20)
+
     endif()
 
 

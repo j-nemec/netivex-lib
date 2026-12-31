@@ -55,7 +55,7 @@ int nv_dobot_io_get_adc(nv_dobot_t *robot, unsigned int address, uint16_t *value
 
     // Validate returned address and ADC range
     if (response[0] != (uint8_t)address || raw > 4095u) {
-        robot->communication_ok = 0;
+        nv_dobot_invalidate_communication(robot);
         errno = EPROTO;
         return -1;
     }
@@ -63,4 +63,16 @@ int nv_dobot_io_get_adc(nv_dobot_t *robot, unsigned int address, uint16_t *value
     *value = raw;
 
     return 0;
+}
+
+int nv_dobot_pin_mode(nv_dobot_t *robot, unsigned int pin, nv_io_mode_t mode) {
+    return nv_dobot_io_set_mode(robot, pin, mode);
+}
+
+int nv_dobot_digital_write(nv_dobot_t *robot, unsigned int pin, unsigned int value) {
+    return nv_dobot_digital_output_set(robot, pin, value);
+}
+
+int nv_dobot_analog_read(nv_dobot_t *robot, unsigned int pin, uint16_t *value) {
+    return nv_dobot_io_get_adc(robot, pin, value);
 }

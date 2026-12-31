@@ -150,3 +150,7 @@ int nv_dobot_queue_start_until(nv_dobot_t *robot, int64_t deadline) {
 int nv_dobot_queue_stop_until(nv_dobot_t *robot, int64_t deadline) {
     return queue_command_until(robot, 0xF1, deadline);
 }
+
+int nv_dobot_queue_clear_until(nv_dobot_t *robot, int64_t deadline) {
+    return queue_command_until(robot, 0xF5, deadline);
+}

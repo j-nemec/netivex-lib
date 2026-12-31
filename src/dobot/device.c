@@ -22,6 +22,7 @@ int nv_dobot_open(nv_dobot_t **robot, const char *device) {
     instance->serial = (nv_serial_t)NV_SERIAL_INIT;
     instance->timeout_ms = 2000;
     instance->communication_ok = 0;
+    instance->motion_ready = 0;
 
     if (nv_serial_open(&instance->serial, device) < 0) {
         int saved_errno = errno;
@@ -58,8 +59,8 @@ int nv_dobot_close(nv_dobot_t **robot) {
     return result;
 }
 
-int nv_dobot_exchange_until(
-    nv_dobot_t *robot, uint8_t id, uint8_t ctrl, const uint8_t *params, size_t params_length, uint8_t *response, size_t response_length, int64_t deadline) {
+int nv_dobot_exchange_until(nv_dobot_t *robot, uint8_t id, uint8_t ctrl, const uint8_t *params, size_t params_length,
+                            uint8_t *response, size_t response_length, int64_t deadline) {
 
     if (robot == NULL) {
         errno = EINVAL;
@@ -71,8 +72,7 @@ int nv_dobot_exchange_until(
         return -1;
     }
 
-    if (nv_serial_remaining_ms(deadline) < 0)
-        return -1;
+    if (nv_serial_remaining_ms(deadline) < 0) return -1;
 
     int64_t transaction_deadline;
 
@@ -80,20 +80,29 @@ int nv_dobot_exchange_until(
         return -1;
     }
 
-    if (transaction_deadline > deadline)
-        transaction_deadline = deadline;
+    if (transaction_deadline > deadline) transaction_deadline = deadline;
 
-    int result = nv_transaction_until(
-        &robot->serial, id, ctrl, params, params_length, response, response_length, response_length, transaction_deadline
-    );
+    int result = nv_transaction_until(&robot->serial, id, ctrl, params, params_length, response, response_length,
+                                      response_length, transaction_deadline);
 
-    if (result < 0) robot->communication_ok = 0;
+    /*if (result < 0) {
+        robot->communication_ok = 0;
+        robot->motion_ready = 0;
+    }*/
+
+    if (result < 0) {
+        nv_dobot_invalidate_communication(robot);
+    }
+
+    if ((ctrl & 0x02u) != 0u || id == 0xF0 || id == 0xF1 || id == 0xF2 || id == 0xF5) {
+        robot->motion_ready = 0;
+    }
 
     return result;
 }
 
-int nv_dobot_exchange(
-    nv_dobot_t *robot, uint8_t id, uint8_t ctrl, const uint8_t *params, size_t params_length, uint8_t *response, size_t response_length) {
+int nv_dobot_exchange(nv_dobot_t *robot, uint8_t id, uint8_t ctrl, const uint8_t *params, size_t params_length,
+                      uint8_t *response, size_t response_length) {
 
     if (robot == NULL) {
         errno = EINVAL;
