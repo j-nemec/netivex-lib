@@ -12,6 +12,31 @@
 #include <limits.h>
 #include <time.h>
 
+#include <sys/vfs.h>
+#include <linux/magic.h>
+
+static int disable_modem_lines(int fd) {
+    int modem = TIOCM_DTR | TIOCM_RTS;
+
+    if (ioctl(fd, TIOCMBIC, &modem) == 0) return 0;
+
+    int saved_errno = errno;
+
+    if (saved_errno == ENOTTY) {
+        struct statfs fs;
+
+        if (fstatfs(fd, &fs) == 0 && fs.f_type == DEVPTS_SUPER_MAGIC) {
+
+            // Virtual terminal has no physical modem lines.
+            return 0;
+        }
+    }
+
+    errno = saved_errno;
+
+    return -1;
+}
+
 int nv_serial_open(nv_serial_t *serial, const char *device) {
     if (serial == NULL || device == NULL) {
         errno = EINVAL;
@@ -31,8 +56,7 @@ int nv_serial_open(nv_serial_t *serial, const char *device) {
     if (ioctl(fd, TIOCEXCL) < 0) goto error;
 
     // Disable DTR and RTS
-    int modem = TIOCM_DTR | TIOCM_RTS;
-    if (ioctl(fd, TIOCMBIC, &modem) < 0) goto error;
+    if (disable_modem_lines(fd) < 0) goto error;
 
     // Read current settings
     struct termios tty;
@@ -63,7 +87,7 @@ int nv_serial_open(nv_serial_t *serial, const char *device) {
     if (tcsetattr(fd, TCSANOW, &tty) < 0) goto error;
 
     // Ensure DTR and RTS remain disabled
-    if (ioctl(fd, TIOCMBIC, &modem) < 0) goto error;
+    if (disable_modem_lines(fd) < 0) goto error;
 
     // Clear serial buffers
     if (tcflush(fd, TCIOFLUSH) < 0) goto error;
@@ -72,13 +96,12 @@ int nv_serial_open(nv_serial_t *serial, const char *device) {
 
     return 0;
 
-    error: 
-    {
-        int saved_errno = errno;
-        close(fd);
-        errno = saved_errno;
-        return -1;
-    }
+error: {
+    int saved_errno = errno;
+    close(fd);
+    errno = saved_errno;
+    return -1;
+}
 }
 
 int nv_serial_close(nv_serial_t *serial) {
@@ -138,10 +161,7 @@ static int wait_ready(int fd, short events, int64_t deadline) {
 
         if (remaining < 0) return -1;
 
-        struct pollfd pfd = {
-            .fd = fd,
-            .events = events
-        };
+        struct pollfd pfd = {.fd = fd, .events = events};
 
         int result = poll(&pfd, 1, remaining);
 
@@ -188,11 +208,7 @@ int nv_serial_write_all(const nv_serial_t *serial, const uint8_t *data, size_t l
     while (sent < length) {
         if (wait_ready(serial->fd, POLLOUT, deadline) < 0) return -1;
 
-        ssize_t n = write(
-            serial->fd,
-            data + sent,
-            length - sent
-        );
+        ssize_t n = write(serial->fd, data + sent, length - sent);
 
         if (n > 0) {
             sent += (size_t)n;
@@ -215,11 +231,7 @@ int nv_serial_read_exact(const nv_serial_t *serial, uint8_t *data, size_t length
     while (received < length) {
         if (wait_ready(serial->fd, POLLIN, deadline) < 0) return -1;
 
-        ssize_t n = read(
-            serial->fd,
-            data + received,
-            length - received
-        );
+        ssize_t n = read(serial->fd, data + received, length - received);
 
         if (n > 0) {
             received += (size_t)n;

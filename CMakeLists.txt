@@ -186,17 +186,19 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     endif()
 
     # Netivex public library
-    add_library(netivex STATIC
+    set(NETIVEX_DOBOT_SOURCES
         src/dobot/device.c
         src/dobot/pose.c
         src/dobot/alarms.c
         src/dobot/queue.c
-    	src/dobot/home.c
+        src/dobot/home.c
         src/dobot/ptp.c
         src/dobot/suction.c
         src/dobot/io.c
         src/dobot/motion.c
     )
+
+    add_library(netivex STATIC ${NETIVEX_DOBOT_SOURCES})
 
     target_include_directories(netivex PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}/include
@@ -207,6 +209,35 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     )
 
     netivex_warnings(netivex)
+
+    # Position-independent code for shared library dependencies
+    set_target_properties(
+        netivex_core
+        netivex_transport
+        netivex_transaction
+        PROPERTIES POSITION_INDEPENDENT_CODE ON
+    )
+
+    # Netivex shared library
+    add_library(netivex_shared SHARED ${NETIVEX_DOBOT_SOURCES})
+
+    target_include_directories(netivex_shared PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+
+    target_link_libraries(netivex_shared PRIVATE
+        netivex_transaction
+        m
+    )
+
+    set_target_properties(netivex_shared PROPERTIES
+        OUTPUT_NAME netivex
+        VERSION ${PROJECT_VERSION}
+        SOVERSION 0
+    )
+
+    netivex_warnings(netivex_shared)
+
     if(BUILD_TESTING)
         add_executable(test_suction
             tests/test_suction.c
