@@ -1,6 +1,6 @@
 # Netivex-lib — binární komunikační protokol Dobot Magician
 
-**Technická reference implementace · vývojová verze 0.0.1 · 31. prosince 2026**
+**Technická reference implementace · vývojová verze 0.2.0 · 31. prosince 2026**
 
 ## 1. Rozsah a značení
 

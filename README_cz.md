@@ -14,7 +14,7 @@ Netivex-lib představuje modulární alternativu k proprietárním knihovnám pr
 
 ## Stav projektu
 
-**Vývojová verze — 0.0.1 (31. prosince 2026).**
+**Vývojová verze — 0.2.0 (31. prosince 2026).**
 
 Současná implementace byla zkompilována a otestována na Linuxu x86-64 (Kubuntu), včetně komunikace s fyzickým robotem Dobot Magician. První ověření na architektuře ARM64 je dalším plánovaným milníkem, nikoli již dokončeným testem.
 
@@ -233,4 +233,8 @@ Josef Nemec
 
 ## Licence
 
-Bude určena. Licenční podmínky dosud nebyly zvoleny.
+Projekt je vydán pod licencí MIT.
+
+Copyright (c) 2026 Josef Němec.
+
+Podrobné licenční podmínky jsou uvedeny v souboru [LICENSE](LICENSE).

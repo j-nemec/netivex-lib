@@ -14,7 +14,7 @@ Netivex-lib provides a modular alternative to proprietary robot-control librarie
 
 ## Project status
 
-**Development version — 0.0.1 (31 December 2026).**
+**Development version — 0.2.0 (31 December 2026).**
 
 The current implementation has been built and tested on Linux x86-64 (Kubuntu), including communication with a physical Dobot Magician. The initial ARM64 validation is the next milestone, not a completed test.
 
@@ -233,4 +233,8 @@ Josef Nemec
 
 ## License
 
-To be determined. Licensing terms have not yet been selected.
+This project is released under the MIT License.
+
+Copyright (c) 2026 Josef Němec.
+
+See the [LICENSE](LICENSE) file for details.

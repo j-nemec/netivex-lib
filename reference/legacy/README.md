@@ -1,8 +1,18 @@
 # Legacy reference implementation
 
-This directory contains the original experimental
-implementations developed for the Dobot Magician
-robotic arm during November and December 2026.
+Research and experimental development related to
+Dobot Magician communication began in July 2026.
+
+The work initially focused on investigating available
+software solutions, studying communication protocols,
+and exploring direct robot control.
+
+This directory contains original experimental C
+implementations preserved from the later development
+stages of November and December 2026.
+
+These experiments formed the technical foundation
+for the subsequent development of Netivex-lib.
 
 ## Directory structure
 

@@ -1,6 +1,6 @@
 # Netivex-lib — Dobot Magician binary communication protocol
 
-**Implementation reference · development version 0.0.1 · 31 December 2026**
+**Implementation reference · development version 0.2.0 · 31 December 2026**
 
 ## 1. Scope and notation
 
